@@ -1,8 +1,8 @@
-# LuminaTool
+# Museflower-Lumina
 
 把 Markdown 变成打印级 PDF 的轻量工具。浏览器里实时调参、所见即所得预览，一键导出；同一套渲染与分页逻辑又封装成 Node 命令行，无界面也能批量出 PDF，两端的输出保持一致。
 
-解决的问题很具体：常见的 `html2canvas + jsPDF` 方案会把整篇文档先画到一张超高的 canvas 上，文档一长（几十页）canvas 高度就突破浏览器单边限制，导出的 PDF 页数正常却整页空白。LuminaTool 改成**逐页光栅化**：先克隆容器拿到真实打印宽度与总高度，再按页裁切、逐页绘制、逐页写入 PDF，长文档不会再触发画布上限。
+解决的问题很具体：常见的 `html2canvas + jsPDF` 方案会把整篇文档先画到一张超高的 canvas 上，文档一长（几十页）canvas 高度就突破浏览器单边限制，导出的 PDF 页数正常却整页空白。Museflower-Lumina 改成**逐页光栅化**：先克隆容器拿到真实打印宽度与总高度，再按页裁切、逐页绘制、逐页写入 PDF，长文档不会再触发画布上限。
 
 ## 功能特性
 
@@ -66,7 +66,7 @@
 ## 目录结构
 
 ```text
-LuminaTool/
+Museflower-Lumina/
 ├── app/
 │   ├── routes/home.tsx                # 唯一的页面：编辑器、预览、设置面板、导出入口（546 行）
 │   ├── lib/
