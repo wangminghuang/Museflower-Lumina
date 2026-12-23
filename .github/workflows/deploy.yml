@@ -1,0 +1,61 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-lumina-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Upload web build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: build/client/
+          retention-days: 3
+
+  # 纯静态前端：build 通过后把 build/client 直接 rsync 到服务器，由原生 nginx 托管
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download web build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: build/client
+      - name: Deploy static files over SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          HOST: ${{ secrets.HOST }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          rsync -az --delete --chmod=D755,F644 -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" build/client/ "deploy@${HOST}:/opt/apps/museflower-lumina/"
+          echo "rsync 完成，验证线上站点..."
+          for i in $(seq 1 10); do
+            if curl -fsS --max-time 15 -k --resolve "lumina.museflower.top:8443:${HOST}" https://lumina.museflower.top:8443/ >/dev/null; then
+              echo "健康检查通过"; exit 0
+            fi
+            sleep 3
+          done
+          echo "健康检查失败"; exit 1
