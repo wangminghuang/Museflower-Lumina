@@ -53,7 +53,7 @@ jobs:
           rsync -az --delete --chmod=D755,F644 -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" build/client/ "deploy@${HOST}:/opt/apps/museflower-lumina/"
           echo "rsync 完成，验证线上站点..."
           for i in $(seq 1 10); do
-            if curl -fsS --max-time 15 -k --resolve "lumina.museflower.top:8443:${HOST}" https://lumina.museflower.top:8443/ >/dev/null; then
+            if curl -fsS --max-time 15 --resolve "lumina.museflower.top:443:${HOST}" https://lumina.museflower.top/ >/dev/null; then
               echo "健康检查通过"; exit 0
             fi
             sleep 3
